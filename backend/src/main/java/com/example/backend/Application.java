@@ -39,4 +39,3 @@ public class Application {
         user.put("created", new Date().toString());
         return user;
     }
-}
