@@ -38,4 +38,4 @@ public class Application {
         user.put("id", UUID.randomUUID().toString());
         user.put("created", new Date().toString());
         return user;
-    }
+    } }
