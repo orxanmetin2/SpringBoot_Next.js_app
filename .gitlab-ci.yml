@@ -11,7 +11,6 @@ backend:build:
   artifacts:
     paths:
       - backend/target/*.jar
-    expire_in: 1 hour
 
 backend:docker:
   stage: docker
@@ -28,3 +27,17 @@ backend:docker:
     - docker push $CI_REGISTRY_IMAGE/backend:latest
   needs:
     - backend:build
+
+frontend:docker:
+  stage: docker
+  image: docker:24
+  services:
+    - docker:24-dind
+  before_script:
+    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
+  script:
+    - cd frontend
+    - docker build -t $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA .
+    - docker tag $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA $CI_REGISTRY_IMAGE/frontend:latest
+    - docker push $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA
+    - docker push $CI_REGISTRY_IMAGE/frontend:latest
