@@ -6,7 +6,6 @@ metadata:
 spec:
   ingressClassName: nginx
   rules:
-  # Frontend - root domain
   - host: cheapdoo.shop
     http:
       paths:
@@ -17,7 +16,6 @@ spec:
             name: frontend
             port:
               number: 3000
-  # Frontend - www
   - host: www.cheapdoo.shop
     http:
       paths:
@@ -28,7 +26,6 @@ spec:
             name: frontend
             port:
               number: 3000
-  # Backend API
   - host: api.cheapdoo.shop
     http:
       paths:
