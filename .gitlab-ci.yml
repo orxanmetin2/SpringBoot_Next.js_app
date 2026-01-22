@@ -1,4 +1,3 @@
-cat << 'EOF' > .gitlab-ci.yml
 stages:
   - build
   - docker
@@ -47,4 +46,3 @@ frontend:docker:
   only:
     changes:
       - frontend/**/*
-EOF
