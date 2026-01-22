@@ -40,3 +40,8 @@ public class Application {
         return user;
     }
 }
+
+    @GetMapping("/version")
+    public Map<String, String> version() {
+        return Map.of("version", "1.0.0", "service", "backend");
+    }
