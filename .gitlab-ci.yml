@@ -1,18 +1,30 @@
 stages:
   - build
+  - docker
 
 backend:build:
   stage: build
   image: maven:3.9-eclipse-temurin-17
   script:
-    - echo "=== Java Version ==="
-    - java -version
-    - echo "=== Maven Version ==="
-    - mvn -version
-    - echo "=== Building Backend ==="
     - cd backend
     - mvn clean package -DskipTests
   artifacts:
     paths:
       - backend/target/*.jar
     expire_in: 1 hour
+
+backend:docker:
+  stage: docker
+  image: docker:24
+  services:
+    - docker:24-dind
+  before_script:
+    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
+  script:
+    - cd backend
+    - docker build -t $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA .
+    - docker tag $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA $CI_REGISTRY_IMAGE/backend:latest
+    - docker push $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA
+    - docker push $CI_REGISTRY_IMAGE/backend:latest
+  needs:
+    - backend:build
