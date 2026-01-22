@@ -1,14 +1,8 @@
+cat << 'EOF' > .gitlab-ci.yml
 stages:
   - build
   - docker
-  - deploy
 
-variables:
-  DOCKER_DRIVER: overlay2
-  DOCKER_TLS_CERTDIR: "/certs"
-  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
-
-# ========== BACKEND ==========
 backend:build:
   stage: build
   image: maven:3.9-eclipse-temurin-17
@@ -18,14 +12,9 @@ backend:build:
   artifacts:
     paths:
       - backend/target/*.jar
-    expire_in: 1 hour
   only:
     changes:
       - backend/**/*
-  cache:
-    key: maven-cache
-    paths:
-      - .m2/repository
 
 backend:docker:
   stage: docker
@@ -36,9 +25,7 @@ backend:docker:
     - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
   script:
     - cd backend
-    - docker build -t $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA .
-    - docker tag $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA $CI_REGISTRY_IMAGE/backend:latest
-    - docker push $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA
+    - docker build -t $CI_REGISTRY_IMAGE/backend:latest .
     - docker push $CI_REGISTRY_IMAGE/backend:latest
   only:
     changes:
@@ -46,30 +33,6 @@ backend:docker:
   needs:
     - backend:build
 
-backend:deploy:
-  stage: deploy
-  image: alpine:latest
-  before_script:
-    - apk add --no-cache git
-  script:
-    - git config --global user.email "gitlab-ci@example.com"
-    - git config --global user.name "GitLab CI"
-    - git remote set-url origin https://oauth2:${CI_PUSH_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git
-    - git fetch origin main
-    - git checkout main
-    - sed -i "s/tag:.*/tag: ${CI_COMMIT_SHORT_SHA}/" helm-charts/backend/values.yaml
-    - git add helm-charts/backend/values.yaml
-    - git diff --staged --quiet || git commit -m "Update backend image to ${CI_COMMIT_SHORT_SHA} [skip ci]"
-    - git push origin main
-  only:
-    changes:
-      - backend/**/*
-    refs:
-      - main
-  needs:
-    - backend:docker
-
-# ========== FRONTEND ==========
 frontend:docker:
   stage: docker
   image: docker:24
@@ -79,33 +42,9 @@ frontend:docker:
     - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
   script:
     - cd frontend
-    - docker build -t $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA .
-    - docker tag $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA $CI_REGISTRY_IMAGE/frontend:latest
-    - docker push $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA
+    - docker build -t $CI_REGISTRY_IMAGE/frontend:latest .
     - docker push $CI_REGISTRY_IMAGE/frontend:latest
   only:
     changes:
       - frontend/**/*
-
-frontend:deploy:
-  stage: deploy
-  image: alpine:latest
-  before_script:
-    - apk add --no-cache git
-  script:
-    - git config --global user.email "gitlab-ci@example.com"
-    - git config --global user.name "GitLab CI"
-    - git remote set-url origin https://oauth2:${CI_PUSH_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git
-    - git fetch origin main
-    - git checkout main
-    - sed -i "s/tag:.*/tag: ${CI_COMMIT_SHORT_SHA}/" helm-charts/frontend/values.yaml
-    - git add helm-charts/frontend/values.yaml
-    - git diff --staged --quiet || git commit -m "Update frontend image to ${CI_COMMIT_SHORT_SHA} [skip ci]"
-    - git push origin main
-  only:
-    changes:
-      - frontend/**/*
-    refs:
-      - main
-  needs:
-    - frontend:docker
+EOF
