@@ -1,4 +1,15 @@
-test:
+stages:
+  - build
+
+backend:build:
+  stage: build
+  image: maven:3.9-eclipse-temurin-17
   script:
-    - echo "Hello from GitLab CI"
-    - ls -la
+    - cd backend
+    - mvn clean package -DskipTests
+  artifacts:
+    paths:
+      - backend/target/*.jar
+  only:
+    changes:
+      - backend/**/*
