@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  repository: registry.gitlab.com/your-username/my-devops-project/backend
+  repository: registry.gitlab.com/ACTUAL_USERNAME/my-devops-project/backend
   tag: latest
   pullPolicy: Always
 
