@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  repository: registry.gitlab.com/ACTUAL_USERNAME/my-devops-project/frontend
+  repository: registry.gitlab.com/orxanmetin2/sprin_boot_app/frontend
   tag: latest
   pullPolicy: Always
 
@@ -18,22 +18,8 @@ resources:
     cpu: 150m
     memory: 128Mi
 
-livenessProbe:
-  httpGet:
-    path: /
-    port: 3000
-  initialDelaySeconds: 30
-  periodSeconds: 10
-
-readinessProbe:
-  httpGet:
-    path: /
-    port: 3000
-  initialDelaySeconds: 20
-  periodSeconds: 5
-
 env:
   - name: NEXT_PUBLIC_API_URL
-    value: "https://api.myproject.com"
+    value: "http://api.cheapdoo.shop"
   - name: NODE_ENV
     value: "production"
