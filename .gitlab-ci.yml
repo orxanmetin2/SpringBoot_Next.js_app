@@ -1,9 +1,7 @@
 stages:
-  - build          # 1. Compile code
-  - docker         # 2. Build & push image  
-  - deploy         # 3. Deploy to Kubernetes ← BU ÇATIŞIR!
+  - build
+  - docker
 
-# ========== BACKEND ==========
 backend:build:
   stage: build
   image: maven:3.9-eclipse-temurin-17
@@ -36,23 +34,6 @@ backend:docker:
   needs:
     - backend:build
 
-backend:deploy:
-  stage: deploy
-  image: bitnami/kubectl:latest
-  script:
-    - echo "$KUBE_CONFIG" | base64 -d > /tmp/kubeconfig
-    - export KUBECONFIG=/tmp/kubeconfig
-    - kubectl set image deployment/backend backend=$CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA -n default
-    - kubectl rollout status deployment/backend -n default
-  only:
-    changes:
-      - backend/**/*
-    refs:
-      - main
-  needs:
-    - backend:docker
-
-# ========== FRONTEND ==========
 frontend:docker:
   stage: docker
   image: docker:24
@@ -69,19 +50,3 @@ frontend:docker:
   only:
     changes:
       - frontend/**/*
-
-frontend:deploy:
-  stage: deploy
-  image: bitnami/kubectl:latest
-  script:
-    - echo "$KUBE_CONFIG" | base64 -d > /tmp/kubeconfig
-    - export KUBECONFIG=/tmp/kubeconfig
-    - kubectl set image deployment/frontend frontend=$CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA -n default
-    - kubectl rollout status deployment/frontend -n default
-  only:
-    changes:
-      - frontend/**/*
-    refs:
-      - main
-  needs:
-    - frontend:docker
