@@ -7,11 +7,6 @@ variables:
   DOCKER_DRIVER: overlay2
   BACKEND_IMAGE: $CI_REGISTRY_IMAGE/backend
   FRONTEND_IMAGE: $CI_REGISTRY_IMAGE/frontend
-  HELM_CHART_REPO: "https://gitlab.com/orkhan-guliyev/spring_boot_app.git"
-
-# ==========================================
-# STAGE 1: BUILD
-# ==========================================
 
 build-backend:
   stage: build
@@ -41,10 +36,6 @@ build-frontend:
   only:
     - main
 
-# ==========================================
-# STAGE 2: BUILD AND PUSH DOCKER IMAGES
-# ==========================================
-
 build-and-push-backend:
   stage: build-and-push
   image: docker:24
@@ -58,7 +49,6 @@ build-and-push-backend:
     - docker tag $BACKEND_IMAGE:$CI_COMMIT_SHORT_SHA $BACKEND_IMAGE:latest
     - docker push $BACKEND_IMAGE:$CI_COMMIT_SHORT_SHA
     - docker push $BACKEND_IMAGE:latest
-    - echo "✅ Backend image pushed - $BACKEND_IMAGE:$CI_COMMIT_SHORT_SHA"
   dependencies:
     - build-backend
   only:
@@ -77,15 +67,10 @@ build-and-push-frontend:
     - docker tag $FRONTEND_IMAGE:$CI_COMMIT_SHORT_SHA $FRONTEND_IMAGE:latest
     - docker push $FRONTEND_IMAGE:$CI_COMMIT_SHORT_SHA
     - docker push $FRONTEND_IMAGE:latest
-    - echo "✅ Frontend image pushed - $FRONTEND_IMAGE:$CI_COMMIT_SHORT_SHA"
   dependencies:
     - build-frontend
   only:
     - main
-
-# ==========================================
-# STAGE 3: UPDATE HELM CHARTS
-# ==========================================
 
 update-helm-backend:
   stage: update-helm
@@ -99,7 +84,7 @@ update-helm-backend:
     - cd temp/helm-charts/backend
     - yq eval ".image.tag = \"$CI_COMMIT_SHORT_SHA\"" -i values.yaml
     - git add values.yaml
-    - git commit -m "Update backend tag [skip ci]" || true
+    - git commit -m "Update backend [skip ci]" || true
     - git push origin main
   dependencies:
     - build-and-push-backend
@@ -118,7 +103,7 @@ update-helm-frontend:
     - cd temp/helm-charts/frontend
     - yq eval ".image.tag = \"$CI_COMMIT_SHORT_SHA\"" -i values.yaml
     - git add values.yaml
-    - git commit -m "Update frontend tag [skip ci]" || true
+    - git commit -m "Update frontend [skip ci]" || true
     - git push origin main
   dependencies:
     - build-and-push-frontend
