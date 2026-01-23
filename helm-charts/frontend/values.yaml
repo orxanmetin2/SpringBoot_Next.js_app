@@ -1,25 +1,103 @@
-replicaCount: 2
+# Frontend Application Configuration
 
+# Docker Image Configuration
 image:
-  repository: registry.gitlab.com/orxanmetin2/sprin_boot_app/frontend
-  tag: latest
+  repository: registry.gitlab.com/orkhan-guliyev/spring_boot_app/frontend
+  tag: latest  # Will be updated by CI/CD pipeline
   pullPolicy: Always
 
+# Image Pull Secrets (for private registry)
+imagePullSecrets:
+  - name: gitlab-registry-secret
+
+# Replica Configuration
+replicaCount: 2
+
+# Service Configuration
 service:
   type: ClusterIP
   port: 3000
   targetPort: 3000
+  name: frontend-service
 
+# Resource Limits and Requests
 resources:
   limits:
-    cpu: 300m
-    memory: 256Mi
+    cpu: 500m
+    memory: 512Mi
   requests:
-    cpu: 150m
-    memory: 128Mi
+    cpu: 250m
+    memory: 256Mi
 
+# Liveness and Readiness Probes
+livenessProbe:
+  httpGet:
+    path: /
+    port: 3000
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /
+    port: 3000
+  initialDelaySeconds: 15
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+# Environment Variables
 env:
-  - name: NEXT_PUBLIC_API_URL
-    value: "http://api.cheapdoo.shop"
   - name: NODE_ENV
     value: "production"
+  - name: PORT
+    value: "3000"
+  - name: HOSTNAME
+    value: "0.0.0.0"
+  - name: NEXT_PUBLIC_API_URL
+    value: "http://backend-service:8080"
+
+# Labels
+labels:
+  app: frontend
+  tier: frontend
+  environment: production
+
+# Annotations
+annotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "3000"
+
+# Security Context
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 1001
+  fsGroup: 1001
+
+# Node Selector (optional)
+nodeSelector: {}
+
+# Tolerations (optional)
+tolerations: []
+
+# Affinity (optional)
+affinity: {}
+
+# Ingress Configuration (optional)
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  hosts:
+    - host: app.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: frontend-tls
+      hosts:
+        - app.example.com
