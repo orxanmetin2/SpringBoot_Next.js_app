@@ -1,6 +1,6 @@
 apiVersion: v2
 name: backend
-description: Spring Boot Backend Helm Chart
+description: Spring Boot Backend Application Helm Chart
 type: application
 version: 1.0.0
 appVersion: "1.0.0"
