@@ -89,7 +89,7 @@ build-and-push-frontend:
 
 update-helm-backend:
   stage: update-helm
-  image: alpine/git:latest
+  image: alpine:latest
   before_script:
     - apk add --no-cache yq bash
     - git config --global user.email "ci@gitlab.com"
