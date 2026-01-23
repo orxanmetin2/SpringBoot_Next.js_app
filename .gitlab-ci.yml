@@ -11,9 +11,6 @@ backend:build:
   artifacts:
     paths:
       - backend/target/*.jar
-  only:
-    changes:
-      - backend/**/*
 
 backend:docker:
   stage: docker
@@ -28,9 +25,6 @@ backend:docker:
     - docker tag $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA $CI_REGISTRY_IMAGE/backend:latest
     - docker push $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA
     - docker push $CI_REGISTRY_IMAGE/backend:latest
-  only:
-    changes:
-      - backend/**/*
   needs:
     - backend:build
 
@@ -47,6 +41,9 @@ frontend:docker:
     - docker tag $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA $CI_REGISTRY_IMAGE/frontend:latest
     - docker push $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA
     - docker push $CI_REGISTRY_IMAGE/frontend:latest
+<<<<<<< HEAD
   only:
     changes:
       - frontend/**/*
+=======
+>>>>>>> a27c8fb (Remove only:changes to force frontend build)
