@@ -9,7 +9,7 @@ image:
 imagePullSecrets:
   - name: gitlab-registry-secret
 # Replica Configuration
-replicaCount: 2
+replicaCount: 1
 # Service Configuration
 service:
   type: ClusterIP
