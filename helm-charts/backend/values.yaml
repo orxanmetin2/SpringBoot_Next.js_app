@@ -19,11 +19,11 @@ service:
 # Resource Limits and Requests
 resources:
   limits:
-    cpu: 1000m
-    memory: 1Gi
-  requests:
     cpu: 500m
     memory: 512Mi
+  requests:
+    cpu: 200m
+    memory: 256Mi
 # Liveness and Readiness Probes
 livenessProbe:
   httpGet:
