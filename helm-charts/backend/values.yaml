@@ -3,23 +3,19 @@
 # Docker Image Configuration
 image:
   repository: registry.gitlab.com/orkhan-guliyev/spring_boot_app/backend
-  tag: latest  # Will be updated by CI/CD pipeline
+  tag: cb379a30 # Will be updated by CI/CD pipeline
   pullPolicy: Always
-
 # Image Pull Secrets (for private registry)
 imagePullSecrets:
   - name: gitlab-registry-secret
-
 # Replica Configuration
 replicaCount: 2
-
 # Service Configuration
 service:
   type: ClusterIP
   port: 8080
   targetPort: 8080
   name: backend-service
-
 # Resource Limits and Requests
 resources:
   limits:
@@ -28,7 +24,6 @@ resources:
   requests:
     cpu: 500m
     memory: 512Mi
-
 # Liveness and Readiness Probes
 livenessProbe:
   httpGet:
@@ -38,7 +33,6 @@ livenessProbe:
   periodSeconds: 10
   timeoutSeconds: 5
   failureThreshold: 3
-
 readinessProbe:
   httpGet:
     path: /actuator/health/readiness
@@ -47,7 +41,6 @@ readinessProbe:
   periodSeconds: 5
   timeoutSeconds: 3
   failureThreshold: 3
-
 # Environment Variables
 env:
   - name: SPRING_PROFILES_ACTIVE
@@ -56,30 +49,24 @@ env:
     value: "8080"
   - name: JAVA_OPTS
     value: "-Xmx512m -Xms256m"
-
 # Labels
 labels:
   app: backend
   tier: backend
   environment: production
-
 # Annotations
 annotations:
   prometheus.io/scrape: "true"
   prometheus.io/port: "8080"
   prometheus.io/path: "/actuator/prometheus"
-
 # Security Context
 securityContext:
   runAsNonRoot: true
   runAsUser: 1000
   fsGroup: 1000
-
 # Node Selector (optional)
 nodeSelector: {}
-
 # Tolerations (optional)
 tolerations: []
-
 # Affinity (optional)
 affinity: {}
