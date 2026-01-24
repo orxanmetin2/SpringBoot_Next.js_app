@@ -3,7 +3,7 @@
 # Docker Image Configuration
 image:
   repository: registry.gitlab.com/orkhan-guliyev/spring_boot_app/backend
-  tag: f9d2662c # Will be updated by CI/CD pipeline
+  tag: a965f350 # Will be updated by CI/CD pipeline
   pullPolicy: Always
 # Image Pull Secrets (for private registry)
 imagePullSecrets:
