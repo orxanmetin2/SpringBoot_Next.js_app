@@ -7,6 +7,11 @@ variables:
   DOCKER_DRIVER: overlay2
   BACKEND_IMAGE: $CI_REGISTRY_IMAGE/backend
   FRONTEND_IMAGE: $CI_REGISTRY_IMAGE/frontend
+  HELM_CHART_REPO: "https://gitlab.com/orkhan-guliyev/spring_boot_app.git"
+
+# ==========================================
+# STAGE 1: BUILD
+# ==========================================
 
 build-backend:
   stage: build
@@ -36,6 +41,10 @@ build-frontend:
   only:
     - main
 
+# ==========================================
+# STAGE 2: BUILD AND PUSH DOCKER IMAGES
+# ==========================================
+
 build-and-push-backend:
   stage: build-and-push
   image: docker:24
@@ -49,6 +58,7 @@ build-and-push-backend:
     - docker tag $BACKEND_IMAGE:$CI_COMMIT_SHORT_SHA $BACKEND_IMAGE:latest
     - docker push $BACKEND_IMAGE:$CI_COMMIT_SHORT_SHA
     - docker push $BACKEND_IMAGE:latest
+    - echo "✅ Backend image pushed - $BACKEND_IMAGE:$CI_COMMIT_SHORT_SHA"
   dependencies:
     - build-backend
   only:
@@ -67,25 +77,43 @@ build-and-push-frontend:
     - docker tag $FRONTEND_IMAGE:$CI_COMMIT_SHORT_SHA $FRONTEND_IMAGE:latest
     - docker push $FRONTEND_IMAGE:$CI_COMMIT_SHORT_SHA
     - docker push $FRONTEND_IMAGE:latest
+    - echo "✅ Frontend image pushed - $FRONTEND_IMAGE:$CI_COMMIT_SHORT_SHA"
   dependencies:
     - build-frontend
   only:
     - main
 
+# ==========================================
+# STAGE 3: UPDATE HELM CHARTS
+# ==========================================
+
 update-helm-backend:
   stage: update-helm
-  image: alpine/git:latest
+  image: ubuntu:22.04
   before_script:
-    - apk add --no-cache yq bash
+    - apt-get update && apt-get install -y git bash yq
     - git config --global user.email "ci@gitlab.com"
     - git config --global user.name "GitLab CI"
+    - git config --global push.default simple
   script:
-    - git clone https://oauth2:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git t
-    - cd t/helm-charts/backend
-    - yq eval ".image.tag = \"$CI_COMMIT_SHORT_SHA\"" -i values.yaml
-    - git add values.yaml
-    - git commit -m "Update [skip ci]" || true
-    - git push origin main
+    - |
+      echo "🔄 Cloning repository..."
+      git clone https://oauth2:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git temp_repo
+      cd temp_repo
+      git checkout main
+      echo "📝 Updating backend Helm values..."
+      cd helm-charts/backend
+      echo "Current tag: $(yq eval '.image.tag' values.yaml)"
+      yq eval ".image.tag = \"$CI_COMMIT_SHORT_SHA\"" -i values.yaml
+      echo "New tag: $(yq eval '.image.tag' values.yaml)"
+      git add values.yaml
+      if ! git diff --cached --quiet; then
+        git commit -m "Update backend image tag to $CI_COMMIT_SHORT_SHA [skip ci]"
+        git push origin main
+        echo "✅ Backend Helm values updated successfully!"
+      else
+        echo "⚠️  No changes to commit"
+      fi
   dependencies:
     - build-and-push-backend
   only:
@@ -93,18 +121,30 @@ update-helm-backend:
 
 update-helm-frontend:
   stage: update-helm
-  image: alpine/git:latest
+  image: ubuntu:22.04
   before_script:
-    - apk add --no-cache yq bash
+    - apt-get update && apt-get install -y git bash yq
     - git config --global user.email "ci@gitlab.com"
     - git config --global user.name "GitLab CI"
+    - git config --global push.default simple
   script:
-    - git clone https://oauth2:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git t
-    - cd t/helm-charts/frontend
-    - yq eval ".image.tag = \"$CI_COMMIT_SHORT_SHA\"" -i values.yaml
-    - git add values.yaml
-    - git commit -m "Update [skip ci]" || true
-    - git push origin main
+    - |
+      echo "🔄 Cloning repository..."
+      git clone https://oauth2:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git temp_repo
+      cd temp_repo
+      git checkout main
+      echo "📝 Updating frontend Helm values..."
+      cd helm-charts/frontend
+      echo "Current tag: $(yq eval '.image.tag' values.yaml)"
+      yq eval ".image.tag = \"$CI_COMMIT_SHORT_SHA\"" -i values.yaml
+      echo "New tag: $(yq eval '.image.tag' values.yaml)"
+      git add values.yaml
+      if ! git diff --cached --quiet; then
+        git commit -m "Update frontend image tag to $CI_COMMIT_SHORT_SHA [skip ci]"
+        git push origin main
+        echo "✅ Frontend Helm values updated successfully!"
+      else
+        echo "⚠️  No changes to commit"
   dependencies:
     - build-and-push-frontend
   only:
