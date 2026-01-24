@@ -7,7 +7,6 @@ variables:
   DOCKER_DRIVER: overlay2
   BACKEND_IMAGE: $CI_REGISTRY_IMAGE/backend
   FRONTEND_IMAGE: $CI_REGISTRY_IMAGE/frontend
-  HELM_CHART_REPO: "https://gitlab.com/orkhan-guliyev/spring_boot_app.git"
 
 # ==========================================
 # STAGE 1: BUILD
@@ -91,28 +90,33 @@ update-helm-backend:
   stage: update-helm
   image: ubuntu:22.04
   before_script:
-    - apt-get update && apt-get install -y git bash yq
+    - apt-get update && apt-get install -y git bash curl
+    - curl -L https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64 -o /usr/local/bin/yq
+    - chmod +x /usr/local/bin/yq
     - git config --global user.email "ci@gitlab.com"
     - git config --global user.name "GitLab CI"
     - git config --global push.default simple
   script:
     - |
-      echo "🔄 Cloning repository..."
+      echo "🔄 Cloning repo..."
       git clone https://oauth2:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git temp_repo
       cd temp_repo
       git checkout main
-      echo "📝 Updating backend Helm values..."
+      
+      echo "📝 Updating backend Helm chart..."
       cd helm-charts/backend
+      
       echo "Current tag: $(yq eval '.image.tag' values.yaml)"
       yq eval ".image.tag = \"$CI_COMMIT_SHORT_SHA\"" -i values.yaml
       echo "New tag: $(yq eval '.image.tag' values.yaml)"
+      
       git add values.yaml
       if ! git diff --cached --quiet; then
         git commit -m "Update backend image tag to $CI_COMMIT_SHORT_SHA [skip ci]"
         git push origin main
-        echo "✅ Backend Helm values updated successfully!"
+        echo "✅ Backend Helm values updated!"
       else
-        echo "⚠️  No changes to commit"
+        echo "⚠️ No changes to commit"
       fi
   dependencies:
     - build-and-push-backend
@@ -123,29 +127,21 @@ update-helm-frontend:
   stage: update-helm
   image: ubuntu:22.04
   before_script:
-    - apt-get update && apt-get install -y git bash yq
+    - apt-get update && apt-get install -y git bash curl
+    - curl -L https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64 -o /usr/local/bin/yq
+    - chmod +x /usr/local/bin/yq
     - git config --global user.email "ci@gitlab.com"
     - git config --global user.name "GitLab CI"
     - git config --global push.default simple
   script:
     - |
-      echo "🔄 Cloning repository..."
+      echo "🔄 Cloning repo..."
       git clone https://oauth2:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git temp_repo
       cd temp_repo
       git checkout main
-      echo "📝 Updating frontend Helm values..."
+      
+      echo "📝 Updating frontend Helm chart..."
       cd helm-charts/frontend
+      
       echo "Current tag: $(yq eval '.image.tag' values.yaml)"
       yq eval ".image.tag = \"$CI_COMMIT_SHORT_SHA\"" -i values.yaml
-      echo "New tag: $(yq eval '.image.tag' values.yaml)"
-      git add values.yaml
-      if ! git diff --cached --quiet; then
-        git commit -m "Update frontend image tag to $CI_COMMIT_SHORT_SHA [skip ci]"
-        git push origin main
-        echo "✅ Frontend Helm values updated successfully!"
-      else
-        echo "⚠️  No changes to commit"
-  dependencies:
-    - build-and-push-frontend
-  only:
-    - main
